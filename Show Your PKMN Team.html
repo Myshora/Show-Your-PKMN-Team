@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Show Your Pokémon Team</title>
+    <style>
+        /* Light mode */
+        :root {
+            --body-bg: #F0F0F0;
+            --slot-bg: #FFFFFF;
+            --text-color: #000000;
+            --card-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            --control-bg: #FFFFFF;
+        }
+
+        /* Night Mode */
+        body.night-mode {
+            --body-bg: #121212;
+            --text-color: #E0E0E0;
+            --card-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+            --control-bg: #2C2C2C;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: var(--body-bg);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        h1, h3 {
+            color: var(--text-color);
+        }
+        #global-controls {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: var(--control-bg);
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-start;
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+        
+        /* Team Container */
+        #pokemon-team {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        /* Slot Container */
+        .pokemon-slot {
+            flex: 0 0 180px; 
+            text-align: center;
+        }
+        
+        /* Capsule: PKMN and nickname*/
+        .display-capsule {
+            padding: 10px;
+            background-color: var(--slot-bg);
+            border: 1px solid #333;
+            border-bottom: none;
+            border-radius: 8px 8px 0 0;
+            transition: background-color 0.3s;
+        }
+
+        /* Capsule: Others */
+        .controls-capsule {
+            padding: 10px;
+            background-color: var(--slot-bg);
+            border: 1px solid #333;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            transition: background-color 0.3s;
+        }
+
+        /* Sprite container */
+        .sprite-container {
+            width: 100px;
+            height: 100px;
+            margin: 10px auto;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden; 
+        }
+
+        .sprite-container img {
+            width: 100%; 
+            height: 100%;
+            object-fit: cover; 
+            margin: 0;
+            image-rendering: pixelated; 
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+            border-radius: 50%; 
+        }
+        
+        input[type="text"], select {
+            width: 100%;
+            box-sizing: border-box; 
+            padding: 5px;
+            border: 1px solid #555;
+            border-radius: 4px;
+            background-color: var(--control-bg);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        .nickname-input {
+            width: 100%; 
+            box-sizing: border-box; 
+            text-align: center;
+            font-weight: bold;
+            padding: 5px;
+            border: 1px solid #555;
+            border-radius: 4px;
+            margin-bottom: 5px;
+        }
+        
+        .controls-capsule label {
+            color: var(--text-color);
+        }
+        
+        .controls-capsule .controls {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #555;
+        }
+        
+        .color-control-group label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+            justify-content: space-between;
+            width: 100%;
+        }
+        
+        .global-button {
+            padding: 10px 15px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background-color 0.3s, color 0.3s;
+            margin-top: 10px;
+            min-width: 100px;
+        }
+        
+        #night-mode-toggle {
+            background-color: var(--text-color);
+            color: var(--body-bg);
+        }
+        
+        #clear-colors-button {
+            background-color: #f39c12; /* Naranja */
+            color: #121212;
+        }
+        
+        #clear-pokemon-button {
+            background-color: #e74c3c; /* Rojo */
+            color: white;
+        }
+    </style>
+</head>
+<body id="app-body">
+
+    <h1>Selector de Equipo Pokémon</h1>
+
+    <div id="global-controls">
+        <div style="flex: 1; min-width: 250px;">
+            <h3>Opciones de Sprite</h3>
+            <label for="game-select">Estilo (Game):</label>
+            <select id="game-select" onchange="updateAllSpritesAndSave()" style="width: 100%;">
+                <option value="red-blue">Red/Blue</option>
+                <option value="yellow">Yellow</option>
+                <option value="silver">Silver</option>
+                <option value="gold">Gold</option>
+                <option value="crystal">Crystal</option>
+                <option value="ruby-sapphire">Ruby/Sapphire</option>
+                <option value="firered-leafgreen">FireRed/LeafGreen</option>
+                <option value="emerald">Emerald</option>
+                <option value="diamond-pearl">Diamond/Pearl</option>
+                <option value="platinum">Platinum</option>
+                <option value="heartgold-soulsilver">HeartGold/SoulSilver</option>
+                <option value="black-white">Black/White</option>
+                <option value="x-y">X/Y</option>
+                <option value="go">Pokémon GO</option>
+                <option value="bank">Pokémon Bank</option>
+                <option value="home">Pokémon HOME</option>
+            </select>
+            <div id="special-toggles" style="margin-top: 10px;">
+                </div>
+        </div>
+
+        <div class="color-control-group" style="flex: 1; min-width: 300px; display: flex; flex-direction: column;">
+            <h3>Ajustes Globales y Guardado</h3>
+            <div style="display: flex; gap: 10px;">
+                <label for="body-color" style="flex: 1;">
+                    <span>Fondo Global:</span>
+                    <input type="color" id="body-color" value="#F0F0F0" oninput="updateGlobalColorsAndSave()">
+                </label>
+                <label for="slot-color" style="flex: 1;">
+                    <span>Fondo Cápsula:</span>
+                    <input type="color" id="slot-color" value="#FFFFFF" oninput="updateGlobalColorsAndSave()">
+                </label>
+            </div>
+            
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button id="night-mode-toggle" class="global-button" onclick="toggleNightModeAndSave()" style="flex: 1;">Activar Modo Oscuro</button>
+                <button id="clear-colors-button" class="global-button" onclick="clearAllColorsAndSave()" style="flex: 1;">Limpiar Colores</button>
+                <button id="clear-pokemon-button" class="global-button" onclick="clearAllPokemonAndSave()" style="flex: 1;">Limpiar Pokémon</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="pokemon-team">
+        </div>
+
+    <datalist id="pokemon-list-options">
+        </datalist>
+
+    <script>
+        // Full PKMN List up to 9 Gen
+        const POKEMON_NAMES_FULL = ["Bulbasaur", "Ivysaur", "Venusaur", "Charmander", "Charmeleon", "Charizard", "Squirtle", "Wartortle", "Blastoise", "Caterpie", "Metapod", "Butterfree", "Weedle", "Kakuna", "Beedrill", "Pidgey", "Pidgeotto", "Pidgeot", "Rattata", "Raticate", "Spearow", "Fearow", "Ekans", "Arbok", "Pikachu", "Raichu", "Sandshrew", "Sandslash", "Nidoran♀", "Nidorina", "Nidoqueen", "Nidoran♂", "Nidorino", "Nidoking", "Clefairy", "Clefable", "Vulpix", "Ninetales", "Jigglypuff", "Wigglytuff", "Zubat", "Golbat", "Oddish", "Gloom", "Vileplume", "Paras", "Parasect", "Venonat", "Venomoth", "Diglett", "Dugtrio", "Meowth", "Persian", "Psyduck", "Golduck", "Mankey", "Primeape", "Growlithe", "Arcanine", "Poliwag", "Poliwhirl", "Poliwrath", "Abra", "Kadabra", "Alakazam", "Machop", "Machoke", "Machamp", "Bellsprout", "Weepinbell", "Victreebel", "Tentacool", "Tentacruel", "Geodude", "Graveler", "Golem", "Ponyta", "Rapidash", "Slowpoke", "Slowbro", "Magnemite", "Magneton", "Farfetch'd", "Doduo", "Dodrio", "Seel", "Dewgong", "Grimer", "Muk", "Shellder", "Cloyster", "Gastly", "Haunter", "Gengar", "Onix", "Drowzee", "Hypno", "Krabby", "Kingler", "Voltorb", "Electrode", "Exeggcute", "Exeggutor", "Cubone", "Marowak", "Hitmonlee", "Hitmonchan", "Lickitung", "Koffing", "Weezing", "Rhyhorn", "Rhydon", "Chansey", "Tangela", "Kangaskhan", "Horsea", "Seadra", "Goldeen", "Seaking", "Staryu", "Starmie", "Mr. Mime", "Scyther", "Jynx", "Electabuzz", "Magmar", "Pinsir", "Tauros", "Magikarp", "Gyarados", "Lapras", "Ditto", "Eevee", "Vaporeon", "Jolteon", "Flareon", "Porygon", "Omanyte", "Omastar", "Kabuto", "Kabutops", "Aerodactyl", "Snorlax", "Articuno", "Zapdos", "Moltres", "Dratini", "Dragonair", "Dragonite", "Mewtwo", "Mew", "Chikorita", "Bayleef", "Meganium", "Cyndaquil", "Quilava", "Typhlosion", "Totodile", "Croconaw", "Feraligatr", "Sentret", "Furret", "Hoothoot", "Noctowl", "Ledyba", "Ledian", "Spinarak", "Ariados", "Crobat", "Chinchou", "Lanturn", "Pichu", "Cleffa", "Igglybuff", "Togepi", "Togetic", "Natu", "Xatu", "Mareep", "Flaaffy", "Ampharos", "Bellossom", "Marill", "Azumarill", "Sudowoodo", "Politoed", "Hoppip", "Skiploom", "Jumpluff", "Aipom", "Sunkern", "Sunflora", "Yanma", "Wooper", "Quagsire", "Espeon", "Umbreon", "Murkrow", "Slowking", "Misdreavus", "Unown", "Wobbuffet", "Girafarig", "Pineco", "Forretress", "Dunsparce", "Gligar", "Steelix", "Snubbull", "Granbull", "Qwilfish", "Scizor", "Shuckle", "Heracross", "Sneasel", "Teddiursa", "Ursaring", "Slugma", "Magcargo", "Swinub", "Piloswine", "Corsola", "Remoraid", "Octillery", "Delibird", "Mantine", "Skarmory", "Houndour", "Houndoom", "Kingdra", "Phanpy", "Donphan", "Porygon2", "Stantler", "Smeargle", "Tyrogue", "Hitmontop", "Smoochum", "Elekid", "Magby", "Miltank", "Blissey", "Raikou", "Entei", "Suicune", "Larvitar", "Pupitar", "Tyranitar", "Lugia", "Ho-oh", "Celebi", "Treecko", "Grovyle", "Sceptile", "Torchic", "Combusken", "Blaziken", "Mudkip", "Marshtomp", "Swampert", "Poochyena", "Mightyena", "Zigzagoon", "Linoone", "Wurmple", "Silcoon", "Beautifly", "Cascoon", "Dustox", "Lotad", "Lombre", "Ludicolo", "Seedot", "Nuzleaf", "Shiftry", "Taillow", "Swellow", "Wingull", "Pelipper", "Ralts", "Kirlia", "Gardevoir", "Surskit", "Masquerain", "Shroomish", "Breloom", "Slakoth", "Vigoroth", "Slaking", "Nincada", "Ninjask", "Shedinja", "Whismur", "Loudred", "Exploud", "Makuhita", "Hariyama", "Azurill", "Nosepass", "Skitty", "Delcatty", "Sableye", "Mawile", "Aron", "Lairon", "Aggron", "Meditite", "Medicham", "Electrike", "Manectric", "Plusle", "Minun", "Volbeat", "Illumise", "Roselia", "Gulpin", "Swalot", "Carvanha", "Sharpedo", "Wailmer", "Wailord", "Numel", "Camerupt", "Torkoal", "Spoink", "Grumpig", "Spinda", "Trapinch", "Vibrava", "Flygon", "Cacnea", "Cacturne", "Swablu", "Altaria", "Zangoose", "Seviper", "Lunatone", "Solrock", "Barboach", "Whiscash", "Corphish", "Crawdaunt", "Baltoy", "Claydol", "Lileep", "Cradily", "Anorith", "Armaldo", "Feebas", "Milotic", "Castform", "Kecleon", "Shuppet", "Banette", "Duskull", "Dusclops", "Tropius", "Chimecho", "Absol", "Wynaut", "Snorunt", "Glalie", "Spheal", "Sealeo", "Walrein", "Clamperl", "Huntail", "Gorebyss", "Relicanth", "Luvdisc", "Bagon", "Shelgon", "Salamence", "Beldum", "Metang", "Metagross", "Regirock", "Regice", "Registeel", "Latias", "Latios", "Kyogre", "Groudon", "Rayquaza", "Jirachi", "Deoxys", "Turtwig", "Grotle", "Torterra", "Chimchar", "Monferno", "Infernape", "Piplup", "Prinplup", "Empoleon", "Starly", "Staravia", "Staraptor", "Bidoof", "Bibarel", "Kricketot", "Kricketune", "Shinx", "Luxio", "Luxray", "Budew", "Roserade", "Cranidos", "Rampardos", "Shieldon", "Bastiodon", "Burmy", "Wormadam", "Mothim", "Combee", "Vespiquen", "Pachirisu", "Buizel", "Floatzel", "Cherubi", "Cherrim", "Shellos", "Gastrodon", "Ambipom", "Drifloon", "Drifblim", "Buneary", "Lopunny", "Mismagius", "Honchkrow", "Glameow", "Purugly", "Chingling", "Stunky", "Skuntank", "Bronzor", "Bronzong", "Bonsly", "Mime Jr.", "Happiny", "Chatot", "Spiritomb", "Gible", "Gabite", "Garchomp", "Munchlax", "Riolu", "Lucario", "Hippopotas", "Hippowdon", "Skorupi", "Drapion", "Croagunk", "Toxicroak", "Carnivine", "Finneon", "Lumineon", "Mantyke", "Snover", "Abomasnow", "Weavile", "Magnezone", "Lickilicky", "Rhyperior", "Tangrowth", "Electivire", "Magmortar", "Togekiss", "Yanmega", "Leafeon", "Glaceon", "Gliscor", "Mamoswine", "Porygon-Z", "Gallade", "Probopass", "Dusknoir", "Froslass", "Rotom", "Uxie", "Mesprit", "Azelf", "Dialga", "Palkia", "Heatran", "Regigigas", "Giratina", "Cresselia", "Phione", "Manaphy", "Darkrai", "Shaymin", "Arceus", "Victini", "Snivy", "Servine", "Serperior", "Tepig", "Pignite", "Emboar", "Oshawott", "Dewott", "Samurott", "Patrat", "Watchog", "Lillipup", "Herdier", "Stoutland", "Purrloin", "Liepard", "Pansage", "Simisage", "Pansear", "Simisear", "Panpour", "Simipour", "Munna", "Musharna", "Pidove", "Tranquill", "Unfezant", "Blitzle", "Zebstrika", "Roggenrola", "Boldore", "Gigalith", "Woobat", "Swoobat", "Drilbur", "Excadrill", "Audino", "Timburr", "Gurdurr", "Conkeldurr", "Tympole", "Palpitoad", "Seismitoad", "Throh", "Sawk", "Sewaddle", "Swadloon", "Leavanny", "Venipede", "Whirlipede", "Scolipede", "Cottonee", "Whimsicott", "Petilil", "Lilligant", "Basculin", "Sandile", "Krokorok", "Krookodile", "Darumaka", "Darmanitan", "Maractus", "Dwebble", "Crustle", "Scraggy", "Scrafty", "Sigilyph", "Yamask", "Cofagrigus", "Tirtouga", "Carracosta", "Archen", "Archeops", "Trubbish", "Garbodor", "Zorua", "Zoroark", "Minccino", "Cinccino", "Gothita", "Gothorita", "Gothitelle", "Solosis", "Duosion", "Reuniclus", "Ducklett", "Swanna", "Vanillite", "Vanillish", "Vanilluxe", "Deerling", "Sawsbuck", "Emolga", "Karrablast", "Escavalier", "Foongus", "Amoonguss", "Frillish", "Jellicent", "Alomomola", "Joltik", "Galvantula", "Ferroseed", "Ferrothorn", "Klink", "Klang", "Klinklang", "Tynamo", "Eelektrik", "Eelektross", "Elgyem", "Beheeyem", "Litwick", "Lampent", "Chandelure", "Axew", "Fraxure", "Haxorus", "Cubchoo", "Beartic", "Cryogonal", "Shelmet", "Accelgor", "Stunfisk", "Mienfoo", "Mienshao", "Druddigon", "Golett", "Golurk", "Pawniard", "Bisharp", "Bouffalant", "Rufflet", "Braviary", "Vullaby", "Mandibuzz", "Heatmor", "Durant", "Deino", "Zweilous", "Hydreigon", "Larvesta", "Volcarona", "Cobalion", "Terrakion", "Virizion", "Tornadus", "Thundurus", "Reshiram", "Zekrom", "Landorus", "Kyurem", "Keldeo", "Meloetta", "Genesect", "Chespin", "Quilladin", "Chesnaught", "Fennekin", "Braixen", "Delphox", "Froakie", "Frogadier", "Greninja", "Bunnelby", "Diggersby", "Fletchling", "Fletchinder", "Talonflame", "Scatterbug", "Spewpa", "Vivillon", "Litleo", "Pyroar", "Flabébé", "Floette", "Florges", "Skiddo", "Gogoat", "Pancham", "Pangoro", "Furfrou", "Espurr", "Meowstic", "Honedge", "Doublade", "Aegislash", "Spritzee", "Aromatisse", "Swirlix", "Slurpuff", "Inkay", "Malamar", "Binacle", "Barbaracle", "Skrelp", "Dragalge", "Clauncher", "Clawitzer", "Helioptile", "Heliolisk", "Tyrunt", "Tyrantrum", "Amaura", "Aurorus", "Sylveon", "Hawlucha", "Dedenne", "Carbink", "Goomy", "Sliggoo", "Goodra", "Klefki", "Phantump", "Trevenant", "Pumpkaboo", "Gourgeist", "Bergmite", "Avalugg", "Noibat", "Noivern", "Xerneas", "Yveltal", "Zygarde", "Diancie", "Hoopa", "Volcanion", "Rowlet", "Dartrix", "Decidueye", "Litten", "Torracat", "Incineroar", "Popplio", "Brionne", "Primarina", "Pikipek", "Trumbeak", "Toucannon", "Yungoos", "Gumshoos", "Grubbin", "Charjabug", "Vikavolt", "Crabrawler", "Crabominable", "Oricorio", "Cutiefly", "Ribombee", "Rockruff", "Lycanroc", "Wishiwashi", "Mareanie", "Toxapex", "Mudbray", "Mudsdale", "Dewpider", "Araquanid", "Fomantis", "Lurantis", "Morelull", "Shiinotic", "Salandit", "Salazzle", "Stufful", "Bewear", "Bounsweet", "Steenee", "Tsareena", "Comfey", "Oranguru", "Passimian", "Wimpod", "Golisopod", "Sandygast", "Palossand", "Pyukumuku", "Type: Null", "Silvally", "Minior", "Komala", "Turtonator", "Togedemaru", "Mimikyu", "Bruxish", "Drampa", "Dhelmise", "Jangmo-o", "Hakamo-o", "Kommo-o", "Tapu Koko", "Tapu Lele", "Tapu Bulu", "Tapu Fini", "Cosmog", "Cosmoem", "Solgaleo", "Lunala", "Nihilego", "Buzzwole", "Pheromosa", "Xurkitree", "Celesteela", "Kartana", "Guzzlord", "Necrozma", "Magearna", "Marshadow", "Poipole", "Naganadel", "Stakataka", "Blacephalon", "Zeraora", "Meltan", "Melmetal", "Grookey", "Thwackey", "Rillaboom", "Scorbunny", "Raboot", "Cinderace", "Sobble", "Drizzile", "Inteleon", "Skwovet", "Greedent", "Rookidee", "Corvisquire", "Corviknight", "Blipbug", "Dottler", "Orbeetle", "Nickit", "Thievul", "Gossifleur", "Eldegoss", "Wooloo", "Dubwool", "Chewtle", "Drednaw", "Yamper", "Boltund", "Rolycoly", "Carkol", "Coalossal", "Applin", "Flapple", "Appletun", "Silicobra", "Sandaconda", "Cramorant", "Arrokuda", "Barraskewda", "Toxel", "Toxtricity", "Sizzlipede", "Centiskorch", "Clobbopus", "Grapploct", "Sinistea", "Polteageist", "Hatenna", "Hattrem", "Hatterene", "Impidimp", "Morgrem", "Grimmsnarl", "Obstagoon", "Perrserker", "Cursola", "Sirfetch'd", "Mr. Rime", "Runerigus", "Milcery", "Alcremie", "Falinks", "Pincurchin", "Snom", "Frosmoth", "Stonjourner", "Eiscue", "Indeedee", "Morpeko", "Cufant", "Copperajah", "Dracozolt", "Arctozolt", "Dracovish", "Arctovish", "Duraludon", "Dreepy", "Drakloak", "Dragapult", "Zacian", "Zamazenta", "Eternatus", "Kubfu", "Urshifu", "Zarude", "Regieleki", "Regidrago", "Glastrier", "Spectrier", "Calyrex", "Wyrdeer", "Kleavor", "Ursaluna", "Basculegion", "Sneasler", "Overqwil", "Enamorus", "Sprigatito", "Floragato", "Meowscarada", "Fuecoco", "Crocalor", "Skeledirge", "Quaxly", "Quaxwell", "Quaquaval", "Lechonk", "Oinkologne", "Tarountula", "Spidops", "Nymble", "Lokix", "Pawmi", "Pawmo", "Pawmot", "Tandemaus", "Maushold", "Fidough", "Dachsbun", "Smoliv", "Dolliv", "Arboliva", "Squawkabilly", "Nacli", "Naclstack", "Garganacl", "Charcadet", "Armarouge", "Ceruledge", "Tadbulb", "Bellibolt", "Wattrel", "Kilowattrel", "Maschiff", "Mabosstiff", "Shroodle", "Grafaiai", "Bramblin", "Brambleghast", "Toedscool", "Toedscruel", "Klawf", "Capsakid", "Scovillain", "Rellor", "Rabsca", "Flittle", "Espathra", "Tinkatink", "Tinkatuff", "Tinkaton", "Wiglett", "Wugtrio", "Bombirdier", "Finizen", "Palafin", "Varoom", "Revavroom", "Cyclizar", "Orthworm", "Glimmet", "Glimmora", "Greavard", "Houndstone", "Flamigo", "Cetoddle", "Cetitan", "Veluza", "Dondozo", "Tatsugiri", "Annihilape", "Clodsire", "Farigiraf", "Dudunsparce", "Kingambit", "Great Tusk", "Scream Tail", "Brute Bonnet", "Flutter Mane", "Slither Wing", "Sandy Shocks", "Iron Treads", "Iron Bundle", "Iron Hands", "Iron Jugulis", "Iron Moth", "Iron Thorns", "Frigibax", "Arctibax", "Baxcalibur", "Gimmighoul", "Gholdengo", "Wo-Chien", "Chien-Pao", "Ting-Lu", "Chi-Yu", "Roaring Moon", "Iron Valiant", "Koraidon", "Miraidon", "Walking Wake", "Iron Leaves", "Dipplin", "Poltchageist", "Sinistcha", "Okidogi", "Munkidori", "Fezandipiti", "Ogerpon", "Archaludon", "Hydrapple", "Gouging Fire", "Raging Bolt", "Iron Boulder", "Iron Crown", "Terapagos", "Pecharunt"];
+        
+        let specialToggleStates = {};
+        let originalSlotColor = '#FFFFFF'; 
+        let originalBodyColor = '#F0F0F0'; 
+        let isNightModeActive = false;
+
+        // --- Cache Storage ---
+        
+        function saveState() {
+            const state = {
+                global: {
+                    game: document.getElementById('game-select').value,
+                    bodyColor: document.getElementById('body-color').value,
+                    slotColor: document.getElementById('slot-color').value,
+                    isNightModeActive: document.body.classList.contains('night-mode'),
+                    specialToggles: specialToggleStates
+                },
+                team: []
+            };
+
+            for (let i = 0; i < 6; i++) {
+                state.team.push({
+                    nickname: document.getElementById(`nickname-${i}`).value,
+                    name: document.getElementById(`name-${i}`).value,
+                    isShiny: document.getElementById(`shiny-${i}`).checked,
+                    color1: document.getElementById(`sprite-color1-${i}`).value,
+                    color2: document.getElementById(`sprite-color2-${i}`).value
+                });
+            }
+            localStorage.setItem('pokemonTeamState', JSON.stringify(state));
+        }
+
+        function loadState() {
+            const storedState = localStorage.getItem('pokemonTeamState');
+            if (!storedState) return;
+
+            const state = JSON.parse(storedState);
+
+            // 1. Globals
+            if (state.global) {
+                document.getElementById('game-select').value = state.global.game || 'red-blue';
+                document.getElementById('body-color').value = state.global.bodyColor || '#F0F0F0';
+                document.getElementById('slot-color').value = state.global.slotColor || '#FFFFFF';
+                originalBodyColor = state.global.bodyColor || '#F0F0F0';
+                originalSlotColor = state.global.slotColor || '#FFFFFF';
+                specialToggleStates = state.global.specialToggles || {};
+
+                updateGlobalColors();
+                if (state.global.isNightModeActive) {
+                    if (!document.body.classList.contains('night-mode')) {
+                         document.body.classList.add('night-mode');
+                         document.getElementById('night-mode-toggle').textContent = 'Desactivar Modo Oscuro';
+                         isNightModeActive = true;
+                    }
+                }
+            }
+
+            // 2. Team
+            if (state.team) {
+                for (let i = 0; i < state.team.length && i < 6; i++) {
+                    const data = state.team[i];
+                    document.getElementById(`nickname-${i}`).value = data.nickname || '';
+                    document.getElementById(`name-${i}`).value = data.name || '';
+                    document.getElementById(`shiny-${i}`).checked = data.isShiny || false;
+                    document.getElementById(`sprite-color1-${i}`).value = data.color1 || '#FFFFFF';
+                    document.getElementById(`sprite-color2-${i}`).value = data.color2 || '#FFFFFF';
+                }
+            }
+            // 3. Render
+            updateAllSprites();
+        }
+        
+        // Cleaning
+
+        function clearAllColors() {
+            // Global Colors
+            document.getElementById('body-color').value = '#F0F0F0';
+            document.getElementById('slot-color').value = '#FFFFFF';
+            originalBodyColor = '#F0F0F0';
+            originalSlotColor = '#FFFFFF';
+            
+            if (document.body.classList.contains('night-mode')) {
+                document.body.classList.remove('night-mode');
+                document.getElementById('night-mode-toggle').textContent = 'Activar Modo Oscuro';
+            }
+            
+            for (let i = 0; i < 6; i++) {
+                document.getElementById(`sprite-color1-${i}`).value = '#FFFFFF';
+                document.getElementById(`sprite-color2-${i}`).value = '#FFFFFF';
+            }
+        }
+        
+        function clearAllPokemon() {
+            document.getElementById('game-select').value = 'red-blue';
+            specialToggleStates = {};
+            
+            for (let i = 0; i < 6; i++) {
+                document.getElementById(`nickname-${i}`).value = '';
+                document.getElementById(`name-${i}`).value = '';
+                document.getElementById(`shiny-${i}`).checked = false;
+            }
+            updateAllSprites(); 
+        }
+
+        // Wrappers
+        function clearAllColorsAndSave() {
+            clearAllColors();
+            updateGlobalColors();
+            updateAllSprites();
+            saveState();
+        }
+
+        function clearAllPokemonAndSave() {
+            clearAllPokemon();
+            saveState();
+        }
+
+        // --- Logic and Render Functions ---
+
+        function formatName(name) {
+            return name.toLowerCase()
+                .replace(/♀/g, '-f')
+                .replace(/♂/g, '-m')
+                .replace(/[^a-z0-9\s-]/g, '')
+                .replace(/\s+/g, '-')
+                .replace(/:/g, '')
+                .replace(/'/g, ''); 
+        }
+
+        function getSpriteUrl(name, game, isShiny, isColor, isAnim) {
+            if (!name) return 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+            const formattedName = formatName(name);
+            const color = isShiny ? 'shiny' : 'normal';
+            let url = `https://img.pokemondb.net/sprites/${game}/${color}/${formattedName}`;
+            
+            if (isColor && (game === 'red-blue' || game === 'yellow')) {
+                url += '-color';
+            } else if (isAnim && game === 'black-white') {
+                return `https://img.pokemondb.net/sprites/${game}/anim/${color}/${formattedName}.gif`;
+            }
+
+            return `${url}.png`;
+        }
+
+        function updateSprite(index) {
+            const slot = document.getElementById(`slot-${index}`);
+            const nameInput = document.getElementById(`name-${index}`);
+            const shinyCheckbox = document.getElementById(`shiny-${index}`);
+            const colorInput1 = document.getElementById(`sprite-color1-${index}`);
+            const colorInput2 = document.getElementById(`sprite-color2-${index}`);
+            const gameSelect = document.getElementById('game-select');
+            
+            const name = nameInput.value;
+            const game = gameSelect.value;
+            const isShiny = shinyCheckbox.checked;
+
+            const isColor = specialToggleStates.color || false;
+            const isAnim = specialToggleStates.anim || false;
+            
+            const spriteUrl = getSpriteUrl(name, game, isShiny, isColor, isAnim);
+            const linkUrl = name ? `https://pokemondb.net/pokedex/${formatName(name)}` : '#';
+
+            const imageElement = slot.querySelector('.sprite-container img');
+            const linkElement = slot.querySelector('a');
+            const spriteContainer = slot.querySelector('.sprite-container');
+
+            const bgColor1 = colorInput1.value;
+            const bgColor2 = colorInput2.value;
+            spriteContainer.style.background = `radial-gradient(circle at 50% 50%, ${bgColor1} 0%, ${bgColor2} 85%)`;
+
+            imageElement.src = spriteUrl;
+            imageElement.alt = name || 'Pokémon Vacío';
+            linkElement.href = linkUrl;
+            
+            saveState();
+        }
+        
+        function updateAllSprites() {
+            updateSpecialToggles(); 
+            for (let i = 0; i < 6; i++) {
+                updateSprite(i);
+            }
+        }
+        
+        function updateAllSpritesAndSave() {
+             updateAllSprites();
+             saveState();
+        }
+
+        function updateSpecialToggles() {
+            const game = document.getElementById('game-select').value;
+            const specialTogglesDiv = document.getElementById('special-toggles');
+            specialTogglesDiv.innerHTML = ''; 
+
+            const currentIsColor = specialToggleStates.color || false;
+            const currentIsAnim = specialToggleStates.anim || false;
+
+            if (game !== 'red-blue' && game !== 'yellow') specialToggleStates.color = false; 
+            if (game !== 'black-white') specialToggleStates.anim = false;
+
+            if (game === 'red-blue' || game === 'yellow') {
+                specialTogglesDiv.innerHTML = `
+                    <label>
+                        <input 
+                            type="checkbox" 
+                            id="color-toggle" 
+                            ${currentIsColor ? 'checked' : ''}
+                            onchange="handleSpecialToggle('color', this.checked)"> 
+                        Activar "Color" (Solo R/B/Y)
+                    </label>
+                `;
+            } else if (game === 'black-white') {
+                specialTogglesDiv.innerHTML = `
+                    <label>
+                        <input 
+                            type="checkbox" 
+                            id="anim-toggle" 
+                            ${currentIsAnim ? 'checked' : ''}
+                            onchange="handleSpecialToggle('anim', this.checked)"> 
+                        Activar "Animación" (Solo B/W)
+                    </label>
+                `;
+            }
+            
+            saveState(); // Guarda los cambios en los toggles
+        }
+        
+        function handleSpecialToggle(key, isChecked) {
+            specialToggleStates[key] = isChecked;
+            updateAllSprites();
+        }
+
+        function updateGlobalColors() {
+            const bodyColor = document.getElementById('body-color').value;
+            const slotColor = document.getElementById('slot-color').value;
+            
+            originalBodyColor = bodyColor;
+            originalSlotColor = slotColor;
+
+            document.documentElement.style.setProperty('--body-bg', bodyColor);
+            document.documentElement.style.setProperty('--slot-bg', slotColor);
+            
+            if (!document.body.classList.contains('night-mode')) {
+                document.documentElement.style.setProperty('--text-color', '#000000');
+            }
+        }
+        
+        function updateGlobalColorsAndSave() {
+            updateGlobalColors();
+            saveState();
+        }
+
+        function toggleNightMode() {
+            const body = document.getElementById('app-body');
+            const toggleButton = document.getElementById('night-mode-toggle');
+            const bodyColorInput = document.getElementById('body-color');
+            
+            const isNightMode = body.classList.toggle('night-mode');
+            isNightModeActive = isNightMode;
+
+            toggleButton.textContent = isNightMode ? 'Desactivar Modo Oscuro' : 'Activar Modo Oscuro';
+
+            if (isNightMode) {
+                document.documentElement.style.setProperty('--body-bg', '#121212');
+                document.documentElement.style.setProperty('--text-color', '#E0E0E0');
+                bodyColorInput.value = '#121212';
+            } else {
+                document.documentElement.style.setProperty('--body-bg', originalBodyColor);
+                document.documentElement.style.setProperty('--text-color', '#000000');
+                bodyColorInput.value = originalBodyColor;
+            }
+        }
+
+        function toggleNightModeAndSave() {
+            toggleNightMode();
+            saveState();
+        }
+
+        // --- Init Functions
+
+        function initializeDatalist() {
+            const datalist = document.getElementById('pokemon-list-options');
+            POKEMON_NAMES_FULL.forEach(name => {
+                const option = document.createElement('option');
+                option.value = name;
+                datalist.appendChild(option);
+            });
+        }
+
+        function initializeSlots() {
+            const teamContainer = document.getElementById('pokemon-team');
+            for (let i = 0; i < 6; i++) {
+                const slotDiv = document.createElement('div');
+                slotDiv.className = 'pokemon-slot';
+                slotDiv.id = `slot-${i}`;
+                
+                slotDiv.innerHTML = `
+                    <div class="display-capsule">
+                        <input 
+                            type="text" 
+                            id="nickname-${i}" 
+                            placeholder="Mote (opcional)" 
+                            maxlength="12" 
+                            class="nickname-input"
+                            oninput="saveState()"
+                        >
+                        <div class="sprite-container" style="background: radial-gradient(circle at 50% 50%, #FFFFFF 0%, #FFFFFF 85%);">
+                            <a href="#" target="_blank">
+                                <img 
+                                    id="img-${i}" 
+                                    src="${getSpriteUrl('', 'red-blue', false, false, false)}" 
+                                    alt="Pokémon Vacío"
+                                >
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="controls-capsule">
+                        <div class="controls">
+                            <label for="name-${i}">Pokémon:</label>
+                            <input 
+                                list="pokemon-list-options" 
+                                id="name-${i}" 
+                                placeholder="Buscar Pokémon..."
+                                oninput="updateSprite(${i})"
+                            >
+                            <div style="display: flex; flex-direction: column; margin-top: 10px;">
+                                <label style="align-self: flex-start;">
+                                    <input type="checkbox" id="shiny-${i}" onchange="updateSprite(${i})"> 
+                                    Shiny
+                                </label>
+
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; width: 100%;">
+                                    <label for="sprite-color1-${i}" style="margin: 0; display: flex; flex-direction: column; width: 48%; text-align: left;">
+                                        Esfera C1:
+                                        <input type="color" id="sprite-color1-${i}" value="#FFFFFF" oninput="updateSprite(${i})" style="width: 100%; height: 30px; padding: 0; border: none; background: none;">
+                                    </label>
+                                    <label for="sprite-color2-${i}" style="margin: 0; display: flex; flex-direction: column; width: 48%; text-align: left;">
+                                        Esfera C2:
+                                        <input type="color" id="sprite-color2-${i}" value="#FFFFFF" oninput="updateSprite(${i})" style="width: 100%; height: 30px; padding: 0; border: none; background: none;">
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                teamContainer.appendChild(slotDiv);
+            }
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeDatalist();
+            initializeSlots();
+            loadState(); 
+        });
+
+    </script>
+</body>
+</html>
